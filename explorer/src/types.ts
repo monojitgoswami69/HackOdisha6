@@ -51,6 +51,8 @@ export interface GraphStats {
 
 export interface GraphResponse {
   revision: string;
+  version?: number;
+  mode?: 'full' | 'delta';
   schemaVersion: number;
   pipelineVersion: number | null;
   phase: string;
@@ -62,6 +64,21 @@ export interface GraphResponse {
   diagnostics: Array<Record<string, unknown> | string>;
   detectors: Record<string, unknown> | null;
   fileCount: number;
+}
+
+export interface GraphDeltaPayload {
+  version: number;
+  baseVersion: number;
+  revision: string;
+  phase: string;
+  updatedAt: string;
+  stats: GraphStats | null;
+  unresolvedCount: number;
+  addedNodes: RelioNode[];
+  updatedNodes: RelioNode[];
+  removedNodeIds: string[];
+  addedEdges: RelioEdge[];
+  removedEdges: Array<{ source: string; target: string; label: string }>;
 }
 
 export interface RevisionMeta {
@@ -82,6 +99,8 @@ export interface ImpactResult {
   file: string | null;
   line: number | null;
   hops: number;
+  direct?: boolean;
+  confidence?: 'definite' | 'possible';
   isTest: boolean;
   path: string[];
   relations: Array<{ from: string; to: string; label: string; provenance: string; evidence?: EvidenceItem | null }>;
@@ -101,14 +120,28 @@ export interface DiffResponse {
     addedNodes: number;
     removedNodes: number;
     changedNodes: number;
+    renamedNodes?: number;
     addedEdges: number;
     removedEdges: number;
+    truncated?: boolean;
   };
   addedNodes: RelioNode[];
   removedNodes: RelioNode[];
   changedNodes: Array<{ id: string; node: RelioNode; changes: string[] }>;
+  renamedNodes?: Array<{ fromId: string; toId: string; fromName: string; toName: string; file?: string; confidence?: string }>;
   addedEdges: RelioEdge[];
   removedEdges: RelioEdge[];
+}
+
+export interface AssistantResponse {
+  configured: boolean;
+  mode: string;
+  answer: string;
+  nodes?: Array<{ id: string; name: string; type: string; file?: string | null }>;
+  highlightIds?: string[];
+  highlightPath?: string[];
+  focusNodeId?: string | null;
+  toolCalls?: Array<{ tool: string; args: Record<string, unknown> }>;
 }
 
 export type ThemeMode = 'dark' | 'light';
