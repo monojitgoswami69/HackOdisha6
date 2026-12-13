@@ -17,6 +17,8 @@ export interface GraphRequest {
   kind: 'graph';
   nodes: RelioNodeLite[];
   edges: RelioEdgeLite[];
+  /** Preserve existing node positions, region layout, and service hues (e.g. revision switches). */
+  preserveLayout?: boolean;
 }
 
 export interface RelioNodeLite {

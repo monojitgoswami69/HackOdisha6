@@ -78,22 +78,22 @@ const FEATURES = [
     strip: 'strip-cyan',
     label: '07 · Prebuilt Explorer',
     badge: '127.0.0.1',
-    title: 'WebGL Explorer with Live Change Radar',
+    title: 'WebGL Explorer with Live Impact',
     body: (
       <>
-        <code>relio serve</code> streams live SSE updates over loopback so you can search symbols, isolate services, and scrub graph history visually.
+        <code>relio serve</code> streams live SSE updates over loopback with Nordic service territories, zoom-gated node labels, expandable repository tree, Node Explorer, and Time Machine revision scrubbing.
       </>
     ),
   },
   {
     span: 'col-12',
     strip: 'strip-green',
-    label: '08 · Agents & Chat',
+    label: '08 · Coding Agents',
     badge: 'MCP + SKILLS',
-    title: 'Pre-init stdio MCP and local Q&A',
+    title: 'Pre-init stdio MCP for your coding agent',
     body: (
       <>
-        <code>relio mcp</code> starts cleanly in an empty repo without analyzing on connect and exposes 14 repository-scoped tools. <code>relio ask</code> and <code>relio chat</code> answer via deterministic local graph search unless you explicitly set <code>RELIO_AI_URL</code> and <code>RELIO_AI_MODEL</code>.
+        <code>relio mcp</code> starts cleanly in an empty repo without analyzing on connect and exposes 14 repository-scoped tools, so Codex, Claude Code, Cursor, and other agents can query Relio&rsquo;s graph from their own chat interface.
       </>
     ),
   },

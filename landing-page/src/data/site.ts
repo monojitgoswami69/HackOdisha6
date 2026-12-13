@@ -1,7 +1,7 @@
 export const SITE = {
   name: 'Relio',
   packageName: '@monojitgoswami69/relio',
-  packageVersion: '0.1.4',
+  packageVersion: '1.0.0',
   websiteUrl: 'https://relio.mgbuilds.in/',
   githubUrl: 'https://github.com/monojitgoswami69/relio',
   npmUrl: 'https://www.npmjs.com/package/@monojitgoswami69/relio',
@@ -65,14 +65,14 @@ export const DOCS_NAV: DocsNavGroup[] = [
         href: '/docs/configuration',
         title: 'Configuration',
         description: 'Analysis modes, environment variables, local files, and loopback server.',
-        keywords: ['env', 'relioignore', 'auto', 'structural', 'full', 'RELIO_AI_URL', 'RELIO_PYTHON_BIN', 'pyright'],
+        keywords: ['env', 'relioignore', 'auto', 'structural', 'full', 'RELIO_PYTHON_BIN', 'pyright'],
       },
       {
         slug: 'commands',
         href: '/docs/commands',
         title: 'Commands',
         description: 'Every CLI command, positional rule, flag, and exit code verified against src/cli.mjs.',
-        keywords: ['cli', 'init', 'status', 'doctor', 'sync', 'watch', 'history', 'impact', 'check', 'guard', 'test', 'diff', 'ask', 'chat', 'serve', 'mcp', 'integrations', 'skills'],
+        keywords: ['cli', 'init', 'status', 'doctor', 'sync', 'watch', 'history', 'impact', 'check', 'guard', 'test', 'diff', 'serve', 'mcp', 'mcp install', 'mcp skills'],
       },
       {
         slug: 'architecture',
@@ -109,7 +109,7 @@ export const DOCS_NAV: DocsNavGroup[] = [
         slug: 'privacy',
         href: '/docs/privacy',
         title: 'Privacy & limits',
-        description: 'What stays local, secret exclusion, opt-in remote chat, and static analysis limits.',
+        description: 'What stays local, secret exclusion, MCP boundaries, and static analysis limits.',
         keywords: ['privacy', 'local', 'secrets', 'sanitization', 'security', 'limitations', 'ai'],
       },
       {

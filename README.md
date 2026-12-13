@@ -54,19 +54,11 @@ It indexes JavaScript, TypeScript, JSX, TSX, Python, Prisma, Drizzle, SQL, Mongo
    ```sh
    relio guard install --strict
    ```
-7. **Optionally connect an MCP-compatible coding agent** (works even before `relio init`):
+7. **Optionally connect an MCP-compatible coding agent** (works even before `relio init`, so your agent can query Relio’s graph tools directly from its own chat interface):
    ```sh
-   relio integrations list
-   relio integrations setup --client claude-code --scope project --dry-run
-   relio integrations setup --client claude-code --scope project
-   relio skills install --client claude-code --scope project
-   ```
-8. **Optionally configure on-demand AI chat** (uses deterministic local graph search when unset):
-   ```sh
-   export RELIO_AI_URL="https://your-provider.example/v1/chat/completions"
-   export RELIO_AI_MODEL="your-model-name"
-   export RELIO_AI_KEY="your-api-key" # if required by your endpoint
-   relio ask "What did I just change and what could break?"
+   relio mcp list
+   relio mcp install --agent claude-code --scope project --skills yes --dry-run
+   relio mcp install --agent claude-code --scope project --skills yes --yes
    ```
 
 ## Commands
@@ -83,12 +75,12 @@ relio check [directory] [--staged] [--incoming] [--pre-push] [--explain] [--json
 relio guard <install|status|uninstall> [directory] [--strict] [--pre-push] [--json]
 relio test [directory] [--affected] [--staged] [--json] [--base REV] [--target REV]
 relio diff <revA> <revB> [directory] [--explain] [--json]
-relio ask "Which endpoints depend on this function?"
-relio chat [directory]
 relio serve [directory] [--port N] [--no-open] [--analysis auto|structural|full]
 relio mcp [directory]
-relio integrations [list|setup|remove] [directory] [--client <name>] [--scope user|project|all] [--dry-run] [--yes] [--json]
-relio skills [list|print|install|remove] [directory] [--client <name>] [--scope project|user|all] [--dry-run] [--yes] [--generic] [--json]
+relio mcp list [directory] [--json]
+relio mcp install [directory] [--agent <name>] [--scope global|project] [--skills yes|no] [--dry-run] [--yes] [--json]
+relio mcp remove [directory] [--agent <name>] [--scope global|project|all] [--dry-run] [--yes] [--json]
+relio mcp skills [list|install|remove|print] [directory] [--agent <name>] [--scope global|project|all] [--dry-run] [--yes] [--generic] [--json]
 ```
 
 Analysis modes (`--analysis` or `RELIO_ANALYSIS_MODE`):
@@ -147,7 +139,7 @@ relio guard uninstall             # Restore preserved original hook and remove R
 
 ## Live Change Radar, Time Machine & MCP Server
 
-- **Live Change Radar & Time Machine** (`relio serve`): `LIVE CHANGES` floats in the Explorer over live `change-report` SSE events, highlighting breaking/stale consumers, modified/added nodes, and removed ghosts. Developers can jump to affected consumers, inspect paths (`View impact`), check suggested tests, ask `Relio AI` (`"What did I just break?"`), or scrub commit history with the Time Machine bar.
+- **Live Change Radar & Time Machine** (`relio serve`): `LIVE CHANGES` highlights breaking/stale consumers, modified/added nodes, and removed symbols over live `change-report` SSE events. Developers can inspect affected consumers, trace paths (`View impact`), check suggested tests, or scrub commit history with the Time Machine bar.
 - **Interactive Guard Demo**: run `npm run demo:guard` to walk offline through baseline -> breaking `username` removal -> Live Change Radar & deterministic explanation -> rejected breaking commit -> staged consumer/test repair -> clean commit -> Time Machine history.
 - **Offline Architecture Walkthrough**: run `npm run demo` to launch a live sample storefront + Express API and toggle `loadOrders` filter changes live in the Explorer.
 - **Local Stdio MCP Server** (`relio mcp [directory]`): runs over clean newline-delimited JSON-RPC 2.0 on stdout (diagnostics on stderr) and works even in a fresh, uninitialized repository with **zero automatic indexing or LLM calls on connect**. It exposes repository-scoped lifecycle tools (`get_relio_status`, `initialize_relio`, `analyze_repository`) plus 11 read-only architectural query tools (`search_symbols`, `get_node`, `get_dependencies`, `get_dependents`, `get_blast_radius`, `get_worktree_changes`, `get_breaking_changes`, `get_affected_tests`, `compare_revisions`, `get_service_map`, `trace_request`). Never edits source code or executes arbitrary shell commands.
@@ -158,7 +150,7 @@ Relio can safely configure MCP connections (tools) and reusable `SKILL.md` workf
 
 ### Supported Clients & Verified Configuration Paths
 
-| Client (`--client`) | MCP Support & Format | User Config (`--scope user`) | Project Config (`--scope project`) | Skills Support (`relio skills`) |
+| Agent (`--agent`) | MCP Support & Format | Global Config (`--scope global`) | Project Config (`--scope project`) | Skills Support (`relio mcp skills`) |
 |---|---|---|---|---|
 | `codex` | `stdio` (TOML `[mcp_servers.relio]`) | `$CODEX_HOME/config.toml` or `~/.codex/config.toml` | `.codex/config.toml` (team-committable) | `~/.agents/skills/relio/SKILL.md` / `.agents/skills/relio/SKILL.md` |
 | `claude-code` | `stdio` (JSON `mcpServers`) | `~/.claude.json` (`$CLAUDE_CONFIG_DIR/.claude.json`) | `.mcp.json` (team-committable) | `~/.claude/skills/relio/SKILL.md` / `.claude/skills/relio/SKILL.md` |
@@ -167,20 +159,20 @@ Relio can safely configure MCP connections (tools) and reusable `SKILL.md` workf
 | `antigravity` | `stdio` (JSON `mcpServers`) | `~/.gemini/config/mcp_config.json` | Unsupported (`project` MCP not standalone; use `.agents/skills/`) | `~/.gemini/config/skills/relio/SKILL.md` / `.agents/skills/relio/SKILL.md` |
 | `copilot` | `stdio` (`"type": "stdio"`, JSON) | `~/.copilot/mcp-config.json` (`$COPILOT_HOME`, Copilot CLI `mcpServers`) | `.vscode/mcp.json` (VS Code Copilot Workspace `servers`, team-committable) | `~/.copilot/skills/relio/SKILL.md` / `.github/skills/relio/SKILL.md` |
 
-### Integration & Skill Commands
+### MCP Setup & Skill Commands
 
 ```sh
-relio integrations                                       # Detect installed & configured clients cleanly
-relio integrations setup --client cursor --dry-run       # Preview exact paths & JSON/TOML changes without writing
-relio integrations setup --client cursor --scope project # Interactive confirmation; adds Relio to .cursor/mcp.json
-relio integrations setup --client codex --scope user --yes # Non-interactive setup with explicit --yes
-relio integrations remove --client cursor --scope all    # Remove only Relio entries cleanly (with backup)
+relio mcp list                                                         # Detect installed & configured agents + skills
+relio mcp install                                                      # Interactive setup wizard (agents, scope, skills, preview)
+relio mcp install --agent cursor --scope project --skills yes --dry-run
+relio mcp install --agent codex --scope global --skills yes --yes      # Non-interactive setup with explicit --yes
+relio mcp remove --agent cursor --scope all                            # Remove only Relio entries cleanly (with backup)
 
-relio skills                                             # List user & project skill paths
-relio skills print                                       # Print Relio SKILL.md without writing
-relio skills print --generic                             # Print portable AGENTS.md / CLAUDE.md snippet
-relio skills install --client codex --scope project      # Install .agents/skills/relio/SKILL.md
-relio skills remove --client codex --scope all           # Remove only Relio-managed SKILL.md
+relio mcp skills list                                                  # List global & project skill paths
+relio mcp skills print                                                 # Print Relio SKILL.md without writing
+relio mcp skills print --generic                                       # Print portable AGENTS.md / CLAUDE.md snippet
+relio mcp skills install --agent codex --scope project                 # Install .agents/skills/relio/SKILL.md
+relio mcp skills remove --agent codex --scope all                      # Remove only Relio-managed SKILL.md
 ```
 
 ### Verified Manual MCP Config Examples
@@ -229,26 +221,13 @@ enabled = true
 }
 ```
 
-## Optional On-Demand AI Chat
-
-Core graph indexing, contract checking, Explorer browsing, Live Change Radar, Git guards, and MCP run with **zero automatic LLM inference**. Both `relio ask` / `relio chat` and the Explorer **Relio AI** / **Explain** controls operate offline via deterministic local graph search (`local-search`) by default.
-
-If you explicitly want LLM phrasing on top of Relio's graph tool results when you ask a question, configure an OpenAI-compatible chat completions endpoint:
-- `RELIO_AI_URL`: chat completions HTTP(S) URL (e.g., `http://127.0.0.1:11434/v1/chat/completions` or a remote provider URL)
-- `RELIO_AI_MODEL`: model identifier
-- `RELIO_AI_KEY`: optional bearer token
-- `RELIO_AI_TIMEOUT_MS`: per-chat request timeout in milliseconds (default `12000`, clamped `100`–`60000`)
-- `RELIO_AI_REASONING_EFFORT`: optional reasoning-effort parameter forwarded to compatible endpoints
-
-Providers initialize lazily only when you explicitly invoke `relio ask`, `relio chat`, or submit a question / **Explain** action in the Explorer. If a provider fails or times out, Relio reports the fallback notice and still returns deterministic graph-grounded answers and citations.
-
 ## Privacy & Intake Boundaries
 
-- Core graph generation, structural analysis, contract checking, blast radius, and Explorer visualization run locally on your machine.
-- Optional remote AI chat, when explicitly triggered by you, can transmit selected sanitized graph facts, tool results, change evidence, your prompt, and recent conversation turns to the configured `RELIO_AI_URL` endpoint. Raw `.env` secrets, key files, and secret literals are never ingested into the graph or forwarded.
+- Core graph generation, structural analysis, contract checking, blast radius, and Explorer visualization run locally on your machine with **zero LLM inference**.
+- If you want conversational graph Q&A, connect an MCP-compatible coding agent with `relio mcp` so it can query Relio’s architecture tools from its own chat interface.
 - External MCP clients control how they handle the structured JSON tool results returned by `relio mcp`.
 - `.env` and `.env*` variants (including `.envrc*`), private keys, certificates, keystores, service-account JSONs, `.npmrc`/`.pypirc`/`.netrc`, and credential data files are excluded from intake; only `.env.example`/`.env.sample`/`.env.template` are scanned for uppercase variable names.
-- Centralized sanitization strips URL userinfo, fragments, query parameter values (retaining parameter names only), Bearer/Basic auth headers, and connection-string passwords across snapshots, APIs, MCP responses, and optional chat payloads.
+- Centralized sanitization strips URL userinfo, fragments, query parameter values (retaining parameter names only), Bearer/Basic auth headers, and connection-string passwords across snapshots, APIs, and MCP responses.
 - Add `.relioignore` in a repository root for project-specific ignore patterns.
 - Snapshots are stored unencrypted in `.relio/project.relio` (SQLite with WAL mode and atomic transactions, ignored by `.relio/.gitignore`).
 

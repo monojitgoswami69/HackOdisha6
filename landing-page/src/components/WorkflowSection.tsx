@@ -69,7 +69,7 @@ const WORKFLOW_STEPS = [
     title: 'Connect MCP agents by choice',
     body: (
       <>
-        <code>relio mcp</code> serves stdio JSON-RPC. <code>relio integrations</code> and <code>relio skills</code> preview configs and write only after confirmation.
+        <code>relio mcp</code> serves stdio JSON-RPC. <code>relio mcp install</code> and <code>relio mcp skills</code> preview configs and write only after confirmation.
       </>
     ),
   },

@@ -101,7 +101,7 @@ export function planSkillInstall({
           clientName: client.name,
           supported: false,
           scope,
-          reason: client.skills?.reason ?? `${client.name} does not support skill installation; use "relio skills print" for manual instructions.`,
+          reason: client.skills?.reason ?? `${client.name} does not support skill installation; use "relio mcp skills print" for manual instructions.`,
         };
       }
 

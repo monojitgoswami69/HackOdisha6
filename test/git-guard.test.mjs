@@ -64,9 +64,6 @@ function makeFakeRelioBinDir(cliAbsPath, includeRelio = true) {
     env: {
       ...process.env,
       PATH: includeRelio ? `${binDir}:${process.env.PATH}` : '/usr/bin:/bin',
-      RELIO_AI_URL: '',
-      RELIO_AI_KEY: '',
-      RELIO_AI_MODEL: '',
     },
     cleanup: () => rmSync(binDir, { recursive: true, force: true }),
   };

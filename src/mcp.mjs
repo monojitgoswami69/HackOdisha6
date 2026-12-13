@@ -613,7 +613,7 @@ export async function startMcpServer(root = process.cwd()) {
           result: {
             protocolVersion: PROTOCOL_VERSION,
             capabilities: { tools: {} },
-            serverInfo: { name: 'relio', version: '0.1.0' },
+            serverInfo: { name: 'relio', version: '1.0.0' },
           },
         });
       } else if (method === 'ping') {
