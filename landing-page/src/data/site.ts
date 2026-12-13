@@ -1,7 +1,8 @@
 export const SITE = {
   name: 'Relio',
   packageName: '@monojitgoswami69/relio',
-  packageVersion: '0.1.2',
+  packageVersion: '0.1.3',
+  websiteUrl: 'https://relio.mgbuilds.in/',
   githubUrl: 'https://github.com/monojitgoswami69/relio',
   npmUrl: 'https://www.npmjs.com/package/@monojitgoswami69/relio',
   tagline: 'Local-first architecture intelligence & graph explorer',

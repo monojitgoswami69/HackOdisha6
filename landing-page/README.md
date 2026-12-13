@@ -2,6 +2,8 @@
 
 Standalone Next.js App Router marketing site and documentation for Relio, styled with a light neobrutalist system adapted from the Yoink reference.
 
+Live site: [https://relio.mgbuilds.in](https://relio.mgbuilds.in)
+
 This app is deployed independently on Vercel with **Root Directory** set to `landing-page` and is excluded from the `@monojitgoswami69/relio` npm tarball.
 
 ## Local Development

@@ -2,6 +2,8 @@
 
 Relio is a local-first code intelligence engine that continuously maps your software architecture, detects potentially breaking changes, and gives developers and AI coding agents the context to make safer changes.
 
+Website: [relio.mgbuilds.in](https://relio.mgbuilds.in/) · [GitHub](https://github.com/monojitgoswami69/relio) · [npm](https://www.npmjs.com/package/@monojitgoswami69/relio)
+
 It indexes JavaScript, TypeScript, JSX, TSX, Python, Prisma, Drizzle, SQL, MongoDB, Qdrant, Redis, Docker, Compose, Kubernetes, GitHub Actions, Terraform, manifests, and project documentation directly inside a local Git repository using Tree-sitter WASM and optional compiler-backed semantic analysis — with zero background AI enrichment, zero mandatory API keys, and zero external model servers required.
 
 ## Requirements & Platforms
