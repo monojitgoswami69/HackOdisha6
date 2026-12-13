@@ -30,13 +30,13 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL('https://relio.mgbuilds.in'),
   title: {
-    default: 'Relio — Understand your codebase. See what a change can break.',
+    default: 'Relio: Understand your codebase. See what a change can break.',
     template: '%s',
   },
   description: SITE.description,
   alternates: { canonical: '/' },
   openGraph: {
-    title: 'Relio — Understand your codebase. See what a change can break.',
+    title: 'Relio: Understand your codebase. See what a change can break.',
     description: SITE.description,
     url: SITE.websiteUrl,
     siteName: 'Relio',
