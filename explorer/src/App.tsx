@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Search, Sun, Moon, Map as MapIcon, PanelRight, Bot, ChevronDown, Network, Cloud, Maximize2, ZoomIn, ZoomOut,
+  Search, Sun, Moon, Map as MapIcon, PanelRight, Bot, ChevronDown, Cloud, Maximize2, ZoomIn, ZoomOut,
   RotateCcw, Focus, Zap, GitCompare, X, Send, Layers,
   Eye, EyeOff, Crosshair, Filter, Palette, ChevronRight, Sparkles, LoaderCircle,
   AlertTriangle, History, Play, Pause, ChevronLeft, FlaskConical, CheckCircle2,
@@ -668,7 +668,7 @@ export default function App() {
             <MapIcon size={17} /> Repository outline <ChevronDown size={14} />
           </button>
           <div className="search-wrap">
-            <span className="wordmark"><Network size={20}/>Relio</span>
+            <span className="wordmark"><img src="/relio-logo.png" alt="" />Relio</span>
             <Search size={18} />
             <input
               placeholder="Search graph…" aria-label="Search files, symbols, routes and tables"

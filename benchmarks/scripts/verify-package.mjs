@@ -17,14 +17,35 @@ try {
   const tgzPath = path.join(tmp, tgzName);
   assert.ok(existsSync(tgzPath), 'tarball must exist');
 
+  // Inspect packed manifest & tarball contents directly
+  const tarEntries = execFileSync('tar', ['-tzf', tgzPath], { encoding: 'utf8' }).trim().split('\n');
+  assert.ok(tarEntries.includes('package/bin/relio.js'), 'tarball must contain package/bin/relio.js');
+  assert.ok(tarEntries.includes('package/explorer/dist/index.html'), 'tarball must contain bundled explorer/dist assets');
+  for (const forbidden of ['package/landing-page/', 'package/.relio/', 'package/test/', 'package/benchmarks/', 'package/explorer/src/']) {
+    assert.ok(!tarEntries.some(e => e.startsWith(forbidden)), `tarball must exclude ${forbidden}`);
+  }
+  const packedPkg = JSON.parse(execFileSync('tar', ['-xOzf', tgzPath, 'package/package.json'], { encoding: 'utf8' }));
+  assert.equal(packedPkg.bin?.relio, 'bin/relio.js', 'packed package.json must have normalized bin.relio without leading ./');
+
   // 2. Install into isolated clean prefix directory (NO access to source repo's node_modules!)
   const installDir = path.join(tmp, 'clean-install');
   mkdirSync(installDir, { recursive: true });
   writeFileSync(path.join(installDir, 'package.json'), '{"name":"clean-consumer","private":true}\n');
   execFileSync('npm', ['install', '--no-audit', '--no-fund', tgzPath], { cwd: installDir, stdio: 'pipe' });
 
-  const relioBin = path.join(installDir, 'node_modules', '.bin', 'relio');
+  const relioBin = path.join(installDir, 'node_modules', '.bin', process.platform === 'win32' ? 'relio.cmd' : 'relio');
   assert.ok(existsSync(relioBin), 'relio CLI executable must be installed');
+
+  // Verify global-style prefix install from tarball as well
+  const globalPrefix = path.join(tmp, 'global-prefix');
+  mkdirSync(globalPrefix, { recursive: true });
+  execFileSync('npm', ['install', '--prefix', globalPrefix, '-g', '--no-audit', '--no-fund', tgzPath], { stdio: 'pipe' });
+  const globalBin = process.platform === 'win32'
+    ? path.join(globalPrefix, 'relio.cmd')
+    : path.join(globalPrefix, 'bin', 'relio');
+  assert.ok(existsSync(globalBin), 'global prefix install must create relio executable');
+  const globalHelpOut = execFileSync(globalBin, ['--help'], { cwd: tmp, encoding: 'utf8' });
+  assert.match(globalHelpOut, /Relio — local-first architecture intelligence/);
 
   // 3. Create clean user project git repository
   const projectDir = path.join(tmp, 'user-project');
@@ -48,7 +69,28 @@ class Job:
 
   const runCli = (...args) => execFileSync(relioBin, args, { cwd: projectDir, encoding: 'utf8' });
 
-  // Verify all CLI commands from isolated tarball install
+  // Verify basic CLI health commands before init
+  const helpOut = runCli('--help');
+  assert.match(helpOut, /Usage:\s+relio init/);
+  const doctorOut = runCli('doctor');
+  assert.match(doctorOut, /Relio diagnostics/);
+
+  // Verify integration & skill commands + pre-init MCP before running init
+  const listOut = JSON.parse(runCli('integrations', 'list', '--json', projectDir));
+  assert.ok(listOut.clients.some(c => c.id === 'codex') && listOut.clients.some(c => c.id === 'claude-code'));
+  const skillPrint = runCli('skills', 'print');
+  assert.match(skillPrint, /get_relio_status/);
+  const preInitMcp = execFileSync(relioBin, ['mcp', projectDir], {
+    cwd: projectDir,
+    input: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }) + '\n' +
+      JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'get_relio_status', arguments: {} } }) + '\n',
+    encoding: 'utf8',
+  });
+  const mcpLines = preInitMcp.trim().split('\n').map(l => JSON.parse(l));
+  assert.equal(mcpLines[0].result.serverInfo.name, 'relio');
+  assert.equal(JSON.parse(mcpLines[1].result.content[0].text).initialized, false);
+
+  // Verify core CLI commands from isolated tarball install
   const initOut = runCli('init');
   assert.match(initOut, /Initialized Relio/);
 

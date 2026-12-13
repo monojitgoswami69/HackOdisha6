@@ -15,13 +15,13 @@ It indexes JavaScript, TypeScript, JSX, TSX, Python, Prisma, Drizzle, SQL, Mongo
 
 1. **Install Relio** from GitHub or a local checkout:
    ```sh
-   npm install --global git+https://github.com/monojitgoswami69/HackOdisha6.git
+   npm install --global git+https://github.com/monojitgoswami69/relio.git
    relio --help
    ```
    Or build and link from source:
    ```sh
-   git clone https://github.com/monojitgoswami69/HackOdisha6.git
-   cd HackOdisha6
+   git clone https://github.com/monojitgoswami69/relio.git
+   cd relio
    npm ci
    npm --prefix explorer ci
    npm run build:explorer
@@ -51,9 +51,12 @@ It indexes JavaScript, TypeScript, JSX, TSX, Python, Prisma, Drizzle, SQL, Mongo
    ```sh
    relio guard install --strict
    ```
-7. **Optionally connect an MCP-compatible coding agent**:
+7. **Optionally connect an MCP-compatible coding agent** (works even before `relio init`):
    ```sh
-   relio mcp /path/to/your-repo
+   relio integrations list
+   relio integrations setup --client claude-code --scope project --dry-run
+   relio integrations setup --client claude-code --scope project
+   relio skills install --client claude-code --scope project
    ```
 8. **Optionally configure on-demand AI chat** (uses deterministic local graph search when unset):
    ```sh
@@ -81,6 +84,8 @@ relio ask "Which endpoints depend on this function?"
 relio chat [directory]
 relio serve [directory] [--port N] [--no-open] [--analysis auto|structural|full]
 relio mcp [directory]
+relio integrations [list|setup|remove] [directory] [--client <name>] [--scope user|project|all] [--dry-run] [--yes] [--json]
+relio skills [list|print|install|remove] [directory] [--client <name>] [--scope project|user|all] [--dry-run] [--yes] [--generic] [--json]
 ```
 
 Analysis modes (`--analysis` or `RELIO_ANALYSIS_MODE`):
@@ -142,16 +147,80 @@ relio guard uninstall             # Restore preserved original hook and remove R
 - **Live Change Radar & Time Machine** (`relio serve`): `LIVE CHANGES` floats in the Explorer over live `change-report` SSE events, highlighting breaking/stale consumers, modified/added nodes, and removed ghosts. Developers can jump to affected consumers, inspect paths (`View impact`), check suggested tests, ask `Relio AI` (`"What did I just break?"`), or scrub commit history with the Time Machine bar.
 - **Interactive Guard Demo**: run `npm run demo:guard` to walk offline through baseline -> breaking `username` removal -> Live Change Radar & deterministic explanation -> rejected breaking commit -> staged consumer/test repair -> clean commit -> Time Machine history.
 - **Offline Architecture Walkthrough**: run `npm run demo` to launch a live sample storefront + Express API and toggle `loadOrders` filter changes live in the Explorer.
-- **Local Read-Only MCP Server** (`relio mcp [directory]`): stdio JSON-RPC 2.0 server exposing `search_symbols`, `get_node`, `get_dependencies`, `get_dependents`, `get_blast_radius`, `get_worktree_changes`, `get_breaking_changes`, `get_affected_tests`, `compare_revisions`, `get_service_map`, and `trace_request`. Zero AI configuration or external credentials required.
+- **Local Stdio MCP Server** (`relio mcp [directory]`): runs over clean newline-delimited JSON-RPC 2.0 on stdout (diagnostics on stderr) and works even in a fresh, uninitialized repository with **zero automatic indexing or LLM calls on connect**. It exposes repository-scoped lifecycle tools (`get_relio_status`, `initialize_relio`, `analyze_repository`) plus 11 read-only architectural query tools (`search_symbols`, `get_node`, `get_dependencies`, `get_dependents`, `get_blast_radius`, `get_worktree_changes`, `get_breaking_changes`, `get_affected_tests`, `compare_revisions`, `get_service_map`, `trace_request`). Never edits source code or executes arbitrary shell commands.
 
-Example MCP client config (Claude Code / Cursor / Codex):
+## Coding Agent Integrations & Skills
 
+Relio can safely configure MCP connections (tools) and reusable `SKILL.md` workflow instructions separately without touching unrelated user settings. Every existing file modification creates a timestamped `.bak.*` backup, writes atomically via a temporary file, preserves JSONC comments and TOML sections, refuses malformed configs, and requires interactive confirmation (or explicit `--yes` non-interactively).
+
+### Supported Clients & Verified Configuration Paths
+
+| Client (`--client`) | MCP Support & Format | User Config (`--scope user`) | Project Config (`--scope project`) | Skills Support (`relio skills`) |
+|---|---|---|---|---|
+| `codex` | `stdio` (TOML `[mcp_servers.relio]`) | `$CODEX_HOME/config.toml` or `~/.codex/config.toml` | `.codex/config.toml` (team-committable) | `~/.agents/skills/relio/SKILL.md` / `.agents/skills/relio/SKILL.md` |
+| `claude-code` | `stdio` (JSON `mcpServers`) | `~/.claude.json` (`$CLAUDE_CONFIG_DIR/.claude.json`) | `.mcp.json` (team-committable) | `~/.claude/skills/relio/SKILL.md` / `.claude/skills/relio/SKILL.md` |
+| `opencode` | `stdio` via `"type": "local"` (JSON/JSONC `mcp`) | `$XDG_CONFIG_HOME/opencode/opencode.json` (or `~/.config/opencode/opencode.json`; `%USERPROFILE%\.config\opencode\opencode.json` on Windows) | `opencode.json` or `opencode.jsonc` (team-committable) | `~/.config/opencode/skills/relio/SKILL.md` / `.opencode/skills/relio/SKILL.md` |
+| `cursor` | `stdio` (JSON/JSONC `mcpServers`) | `~/.cursor/mcp.json` (`%USERPROFILE%\.cursor\mcp.json` on Windows) | `.cursor/mcp.json` (team-committable) | `~/.cursor/skills/relio/SKILL.md` / `.cursor/skills/relio/SKILL.md` |
+| `antigravity` | `stdio` (JSON `mcpServers`) | `~/.gemini/config/mcp_config.json` | Unsupported (`project` MCP not standalone; use `.agents/skills/`) | `~/.gemini/config/skills/relio/SKILL.md` / `.agents/skills/relio/SKILL.md` |
+| `copilot` | `stdio` (`"type": "stdio"`, JSON) | `~/.copilot/mcp-config.json` (`$COPILOT_HOME`, Copilot CLI `mcpServers`) | `.vscode/mcp.json` (VS Code Copilot Workspace `servers`, team-committable) | `~/.copilot/skills/relio/SKILL.md` / `.github/skills/relio/SKILL.md` |
+
+### Integration & Skill Commands
+
+```sh
+relio integrations                                       # Detect installed & configured clients cleanly
+relio integrations setup --client cursor --dry-run       # Preview exact paths & JSON/TOML changes without writing
+relio integrations setup --client cursor --scope project # Interactive confirmation; adds Relio to .cursor/mcp.json
+relio integrations setup --client codex --scope user --yes # Non-interactive setup with explicit --yes
+relio integrations remove --client cursor --scope all    # Remove only Relio entries cleanly (with backup)
+
+relio skills                                             # List user & project skill paths
+relio skills print                                       # Print Relio SKILL.md without writing
+relio skills print --generic                             # Print portable AGENTS.md / CLAUDE.md snippet
+relio skills install --client codex --scope project      # Install .agents/skills/relio/SKILL.md
+relio skills remove --client codex --scope all           # Remove only Relio-managed SKILL.md
+```
+
+### Verified Manual MCP Config Examples
+
+- **Claude Code / Cursor / Antigravity / Copilot CLI (`mcpServers` JSON):**
 ```json
 {
   "mcpServers": {
     "relio": {
       "command": "relio",
       "args": ["mcp", "/path/to/repo"]
+    }
+  }
+}
+```
+- **Codex (`config.toml`):**
+```toml
+[mcp_servers.relio]
+command = "relio"
+args = ["mcp", "/path/to/repo"]
+enabled = true
+```
+- **OpenCode (`opencode.json`):**
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "relio": {
+      "type": "local",
+      "command": ["relio", "mcp", "/path/to/repo"],
+      "enabled": true
+    }
+  }
+}
+```
+- **VS Code Copilot Workspace (`.vscode/mcp.json`):**
+```json
+{
+  "servers": {
+    "relio": {
+      "type": "stdio",
+      "command": "relio",
+      "args": ["mcp", "."]
     }
   }
 }
@@ -202,3 +271,5 @@ npm run verify:flagship  # End-to-end Playwright + CLI flagship demo acceptance 
 - Git pre-commit hooks require an initialized or readable Git index (`HEAD` unborn commits are supported) and never execute repository test suites automatically.
 - If `relio serve` reports `Relio is not initialized`, run `relio init` inside that Git repository first.
 - If Python semantic resolution falls back to AST-only mode, verify `python3` or `python` is available on `PATH`.
+- If a setup run fails with `Malformed JSON/TOML`, repair the syntax error in that client config file first; Relio refuses to overwrite malformed user configs.
+- If `relio` is not on your `PATH`, Relio records the local Node executable + launcher path cleanly; link or install `relio` globally for portable team-shared `.mcp.json` / `.codex/config.toml` configs. Restart or reload your coding client after modifying MCP settings.

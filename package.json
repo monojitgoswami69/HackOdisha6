@@ -1,13 +1,13 @@
 {
-  "name": "relio",
-  "version": "0.1.0",
+  "name": "@monojitgoswami69/relio",
+  "version": "0.1.2",
   "description": "Local-first architecture intelligence engine and graph explorer",
   "type": "module",
   "engines": {
     "node": ">=22.13.0"
   },
   "bin": {
-    "relio": "./src/cli.mjs"
+    "relio": "bin/relio.js"
   },
   "scripts": {
     "test": "node --test",
@@ -29,12 +29,13 @@
     "web-tree-sitter": "0.25.10"
   },
   "files": [
+    "bin/relio.js",
     "src/**/*.mjs",
     "src/**/*.py",
     "explorer/dist/**/*"
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/monojitgoswami69/HackOdisha6.git"
+    "url": "git+https://github.com/monojitgoswami69/relio.git"
   }
 }
